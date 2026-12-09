@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>J.A.R.V.I.S. Instant 3D Human Hologram</title>
+  <style>
+    body {
+      margin: 0;
+      background: radial-gradient(circle at center, #041428 0%, #010409 100%);
+      overflow: hidden;
+      font-family: 'Courier New', monospace;
+      color: #00f0ff;
+    }
+    #hud {
+      position: absolute;
+      bottom: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 10;
+      width: 90%;
+    }
+    button {
+      background: rgba(0, 240, 255, 0.15);
+      border: 1px solid #00f0ff;
+      color: #00f0ff;
+      padding: 12px 24px;
+      font-size: 14px;
+      letter-spacing: 2px;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.5);
+      border-radius: 4px;
+      text-transform: uppercase;
+      font-weight: bold;
+    }
+    button:active {
+      background: rgba(0, 240, 255, 0.4);
+    }
+    .status {
+      margin-bottom: 10px;
+      font-size: 13px;
+      text-shadow: 0 0 8px #00f0ff;
+    }
+  </style>
+</head>
+<body>
+
+<div id="hud">
+  <div class="status" id="statusText">JARVIS HOLOGRAM // ONLINE</div>
+  <button id="speakBtn">SPEAK / TEST JARVIS</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0.05, 4.3);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  document.body.appendChild(renderer.domElement);
+
+  const headGroup = new THREE.Group();
+  scene.add(headGroup);
+
+  // Smooth Gaussian helper for realistic human facial muscles & features
+  function gauss(x, x0, sx, y, y0, sy) {
+    return Math.exp(-(((x - x0) * (x - x0)) / (2 * sx * sx) + ((y - y0) * (y - y0)) / (2 * sy * sy)));
+  }
+
+  // --- 1. ANATOMICAL 3D HUMAN FACE SCULPTING (ZERO EXTERNAL LOADING) ---
+  const cols = 140;
+  const rows = 170;
+  const numFacePts = cols * rows;
+  const neckPts = 3000;
+  const totalPts = numFacePts + neckPts;
+
+  const positions = new Float32Array(totalPts * 3);
+  const basePositions = new Float32Array(totalPts * 3);
+  const colors = new Float32Array(totalPts * 3);
+  const mouthWeights = new Float32Array(totalPts);
+  const upperLipWeights = new Float32Array(totalPts);
+
+  let idx = 0;
+  for (let r = 0; r < rows; r++) {
+    const v = r / (rows - 1);          // 0 (chin/neck) to 1 (top of forehead)
+    const y = (v - 0.48) * 1.95;       // Vertical height
+
+    // Realistic Human Cranium, Cheekbone & Jawline Width Profile (No egg shape)
+    let profileWidth = 0.78;
+    if (y > 0.25) {
+      // Forehead & Temples taper
+      profileWidth = 0.79 - Math.pow((y - 0.25) * 0.58, 1.8);
+    } else if (y >= -0.25) {
+      // Prominent Cheekbones (Zygomatic arch)
+      profileWidth = 0.78 + 0.06 * Math.cos(((y - 0.05) / 0.3) * (Math.PI / 2));
+    } else {
+      // Angular Human Jawline tapering into a defined Chin
+      const jawFactor = Math.min(1, (-y - 0.25) / 0.72);
+      profileWidth = 0.76 * (1 - 0.58 * Math.pow(jawFactor, 1.35));
+    }
+
+    for (let c = 0; c < cols; c++) {
+      const u = (c / (cols - 1)) * 2 - 1; // -1 (left ear) to +1 (right ear)
+      const angle = u * (Math.PI * 0.47);
+
+      let x = Math.sin(angle) * profileWidth;
+      let z = Math.cos(angle) * 0.72;
+
+      // Vertical face plane curvature
+      z *= Math.cos(y * 0.42);
+
+      // 1. Forehead & Brow Ridge (Supraorbital ridge)
+      z += 0.065 * gauss(x, 0, 0.48, y, 0.36, 0.055);
+      // Eyebrow arches
+      z += 0.045 * gauss(Math.abs(x), 0.27, 0.13, y, 0.37, 0.025);
+
+      // 2. Deep Eye Sockets (Orbits) + Eyelids
+      const eyeX = 0.265;
+      const eyeY = 0.20;
+      z -= 0.16 * gauss(Math.abs(x), eyeX, 0.125, y, eyeY, 0.075);
+      // Upper and lower eyelid folds
+      z += 0.055 * gauss(Math.abs(x), eyeX, 0.10, y, eyeY + 0.06, 0.015);
+      z += 0.040 * gauss(Math.abs(x), eyeX, 0.10, y, eyeY - 0.055, 0.015);
+
+      // 3. 3D Nose (Bridge, Sharp Tip, Nostrils/Alae)
+      const noseBridge = 0.17 * gauss(x, 0, 0.055, y, 0.07, 0.17);
+      const noseTip = 0.25 * gauss(x, 0, 0.062, y, -0.10, 0.065);
+      const nostrils = 0.11 * gauss(Math.abs(x), 0.085, 0.04, y, -0.13, 0.038);
+      const nostrilHoles = -0.06 * gauss(Math.abs(x), 0.055, 0.025, y, -0.155, 0.02);
+      z += noseBridge + noseTip + nostrils + nostrilHoles;
+
+      // 4. Cheekbones & Nasolabial Folds
+      z += 0.095 * gauss(Math.abs(x), 0.36, 0.14, y, 0.01, 0.11);
+      // Slight cheek hollow (buccal contour) for realistic human look
+      z -= 0.045 * gauss(Math.abs(x), 0.42, 0.12, y, -0.26, 0.11);
+
+      // 5. 3D Human Lips & Mouth (Cupid's Bow + Full Lower Lip)
+      const philtrum = -0.03 * gauss(x, 0, 0.025, y, -0.23, 0.04);
+      const upperLip = 0.15 * gauss(x, 0, 0.18, y, -0.30, 0.032) * (1 - 0.22 * gauss(x, 0, 0.028, y, -0.28, 0.02));
+      const mouthLine = -0.09 * gauss(x, 0, 0.19, y, -0.34, 0.012);
+      const lowerLip = 0.165 * gauss(x, 0, 0.165, y, -0.385, 0.038);
+      z += philtrum + upperLip + mouthLine + lowerLip;
+
+      // 6. Chin Cleft & Jaw Contour
+      const chinGroove = -0.055 * gauss(x, 0, 0.16, y, -0.46, 0.035);
+      const chinPoint = 0.135 * gauss(x, 0, 0.14, y, -0.57, 0.075);
+      z += chinGroove + chinPoint;
+
+      // Lip-sync weights for realistic jaw and lip opening
+      if (y < -0.335 && y > -0.68 && Math.abs(x) < 0.34) {
+        mouthWeights[idx] = gauss(x, 0, 0.17, y, -0.44, 0.14);
+      } else if (y >= -0.335 && y < -0.24 && Math.abs(x) < 0.28) {
+        upperLipWeights[idx] = gauss(x, 0, 0.15, y, -0.30, 0.035) * 0.35;
+      }
+
+      positions[idx * 3] = x;
+      positions[idx * 3 + 1] = y + 0.22;
+      positions[idx * 3 + 2] = z;
+
+      basePositions[idx * 3] = x;
+      basePositions[idx * 3 + 1] = y + 0.22;
+      basePositions[idx * 3 + 2] = z;
+
+      // Highlight Eyes, Nose, Lips & Cheekbones in brighter Cyan
+      const featureHighlight = Math.min(1, Math.max(0.25, (z - 0.25) * 1.4));
+      colors[idx * 3] = 0.05 * featureHighlight;
+      colors[idx * 3 + 1] = 0.88 * featureHighlight;
+      colors[idx * 3 + 2] = 1.0 * featureHighlight;
+
+      idx++;
+    }
+  }
+
+  // Add Holographic Neck & Cranium Back Particles
+  for (let i = 0; i < neckPts; i++) {
+    const angle = (Math.random() - 0.5) * Math.PI * 1.1;
+    const ny = -0.55 - Math.random() * 0.45;
+    const nx = Math.sin(angle) * 0.42;
+    const nz = Math.cos(angle) * 0.38 - 0.12;
+
+    positions[idx * 3] = nx;
+    positions[idx * 3 + 1] = ny + 0.22;
+    positions[idx * 3 + 2] = nz;
+
+    basePositions[idx * 3] = nx;
+    basePositions[idx * 3 + 1] = ny + 0.22;
+    basePositions[idx * 3 + 2] = nz;
+
+    colors[idx * 3] = 0.0;
+    colors[idx * 3 + 1] = 0.45;
+    colors[idx * 3 + 2] = 0.75;
+    idx++;
+  }
+
+  const faceGeo = new THREE.BufferGeometry();
+  faceGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  faceGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+  const faceMat = new THREE.PointsMaterial({
+    size: 0.015,
+    vertexColors: true,
+    transparent: true,
+    opacity: 0.92,
+    blending: THREE.AdditiveBlending
+  });
+
+  const facePoints = new THREE.Points(faceGeo, faceMat);
+  headGroup.add(facePoints);
+
+  // --- 2. 3D GLOWING HUMAN EYES (Inside Eye Sockets) ---
+  function createRealEye(xPos) {
+    const eyeGroup = new THREE.Group();
+    eyeGroup.position.set(xPos, 0.42, 0.54);
+
+    // 3D Eyeball Sphere (Dots/Wire)
+    const ballGeo = new THREE.SphereGeometry(0.068, 16, 16);
+    const ballMat = new THREE.PointsMaterial({
+      color: 0x00aaff,
+      size: 0.01,
+      transparent: true,
+      opacity: 0.6
+    });
+    eyeGroup.add(new THREE.Points(ballGeo, ballMat));
+
+    // Glowing Iris Ring
+    const irisGeo = new THREE.RingGeometry(0.016, 0.036, 24);
+    const irisMat = new THREE.MeshBasicMaterial({
+      color: 0x00ffff,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.95
+    });
+    const iris = new THREE.Mesh(irisGeo, irisMat);
+    iris.position.z = 0.066;
+    eyeGroup.add(iris);
+
+    // Bright White Pupil Center
+    const pupilGeo = new THREE.CircleGeometry(0.012, 16);
+    const pupilMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const pupil = new THREE.Mesh(pupilGeo, pupilMat);
+    pupil.position.z = 0.068;
+    eyeGroup.add(pupil);
+
+    return eyeGroup;
+  }
+
+  const leftEye = createRealEye(-0.265);
+  const rightEye = createRealEye(0.265);
+  headGroup.add(leftEye, rightEye);
+
+  // --- 3. ARC REACTOR BASE RINGS ---
+  const reactorGroup = new THREE.Group();
+  reactorGroup.position.y = -1.05;
+  reactorGroup.rotation.x = Math.PI / 2.25;
+  scene.add(reactorGroup);
+
+  const rings = [];
+  [0.42, 0.72, 1.02, 1.32].forEach((r, i) => {
+    const rGeo = new THREE.RingGeometry(r, r + 0.035, 64, 1, 0, Math.PI * (i % 2 === 0 ? 1.65 : 1.85));
+    const rMat = new THREE.MeshBasicMaterial({
+      color: i % 2 === 0 ? 0x00f0ff : 0x0077ff,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending
+    });
+    const ring = new THREE.Mesh(rGeo, rMat);
+    reactorGroup.add(ring);
+    rings.push({ mesh: ring, speed: (i % 2 === 0 ? 1 : -1) * (0.01 + i * 0.004) });
+  });
+
+  // --- 4. VOICE & LIP-SYNC ANIMATION ---
+  let isSpeaking = false;
+  const statusText = document.getElementById('statusText');
+
+  function jarvisSpeak(text) {
+    isSpeaking = true;
+    statusText.innerText = "JARVIS // SPEAKING...";
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const msg = new SpeechSynthesisUtterance(text);
+      msg.pitch = 0.85;
+      msg.rate = 1.0;
+      msg.onend = () => {
+        isSpeaking = false;
+        statusText.innerText = "JARVIS HOLOGRAM // ONLINE";
+      };
+      msg.onerror = () => {
+        setTimeout(() => {
+          isSpeaking = false;
+          statusText.innerText = "JARVIS HOLOGRAM // ONLINE";
+        }, 3800);
+      };
+      window.speechSynthesis.speak(msg);
+    } else {
+      setTimeout(() => {
+        isSpeaking = false;
+        statusText.innerText = "JARVIS HOLOGRAM // ONLINE";
+      }, 3800);
+    }
+  }
+
+  document.getElementById('speakBtn').addEventListener('click', () => {
+    jarvisSpeak("Hello Sir. Holographic facial grid and Arc Reactor core are online. Ready for your command.");
+  });
+
+  // --- 5. RENDER LOOP ---
+  const clock = new THREE.Clock();
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const t = clock.getElapsedTime();
+
+    // Natural head turn & float
+    headGroup.rotation.y = Math.sin(t * 0.85) * 0.26;
+    headGroup.rotation.x = Math.sin(t * 0.55) * 0.05;
+    headGroup.position.y = Math.sin(t * 1.6) * 0.035;
+
+    // Eye blinking every 3.8 seconds
+    const blink = (t % 3.8 > 3.65) ? 0.08 : 1.0;
+    leftEye.scale.y = blink;
+    rightEye.scale.y = blink;
+
+    // Rotate Arc Reactor rings
+    rings.forEach(r => { r.mesh.rotation.z += r.speed; });
+
+    // 3D Lip-Sync & Jaw Movement
+    const posAttr = faceGeo.attributes.position;
+    const jawOpen = isSpeaking
+      ? (Math.sin(t * 25) * 0.5 + 0.5) * (Math.cos(t * 13) * 0.4 + 0.6) * 0.14
+      : 0;
+
+    for (let i = 0; i < numFacePts; i++) {
+      const mw = mouthWeights[i];
+      const uw = upperLipWeights[i];
+      if (mw > 0.001) {
+        posAttr.setY(i, basePositions[i * 3 + 1] - jawOpen * mw);
+        posAttr.setZ(i, basePositions[i * 3 + 2] - jawOpen * mw * 0.2);
+      } else if (uw > 0.001) {
+        posAttr.setY(i, basePositions[i * 3 + 1] + jawOpen * uw);
+      }
+    }
+    posAttr.needsUpdate = true;
+
+    renderer.render(scene, camera);
+  }
+
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+</script>
+</body>
+</html>

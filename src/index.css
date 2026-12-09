@@ -1,0 +1,425 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Rajdhani', sans-serif;
+    background-color: #02060e;
+    color: #cffafe;
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.14) 0%, transparent 58%),
+      radial-gradient(circle at 85% 20%, rgba(0, 140, 255, 0.1) 0%, transparent 45%),
+      radial-gradient(circle at 15% 80%, rgba(0, 212, 255, 0.08) 0%, transparent 50%);
+    background-attachment: fixed;
+  }
+
+  h1, h2, h3, h4, .font-hud {
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 0.06em;
+  }
+
+  .font-mono-tech {
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .font-chakra {
+    font-family: 'Chakra Petch', sans-serif;
+  }
+}
+
+/* Ambient Stark Visor Vignette */
+.hud-ambient-visor {
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(1, 4, 12, 0.72) 100%),
+    linear-gradient(180deg, rgba(0, 240, 255, 0.05) 0%, transparent 14%, transparent 86%, rgba(0, 168, 255, 0.05) 100%);
+}
+
+/* Sci-Fi HUD Scanline effect */
+.hud-scanline {
+  background: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0),
+    rgba(255, 255, 255, 0) 50%,
+    var(--hud-scanline, rgba(0, 240, 255, 0.038)) 50%,
+    var(--hud-scanline, rgba(0, 240, 255, 0.038))
+  );
+  background-size: 100% 4px;
+  pointer-events: none;
+}
+
+/* Futuristic Holographic Micro-Grid */
+.hud-holo-grid {
+  background-image:
+    linear-gradient(to right, var(--hud-grid-line, rgba(0, 240, 255, 0.075)) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--hud-grid-line, rgba(0, 240, 255, 0.075)) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+:root,
+[data-hud-theme='cyan'] {
+  --hud-accent: #00f0ff;
+  --hud-neon-blue: #00a8ff;
+  --hud-accent-soft: rgba(0, 240, 255, 0.48);
+  --hud-glow-outer: rgba(0, 240, 255, 0.24);
+  --hud-glow-inner: rgba(0, 180, 255, 0.09);
+  --hud-grid-line: rgba(0, 240, 255, 0.075);
+  --hud-scanline: rgba(0, 240, 255, 0.038);
+  --hud-text-glow: rgba(0, 240, 255, 0.45);
+}
+
+[data-hud-theme='crimson'] {
+  --hud-accent: #ff0033;
+  --hud-neon-blue: #ff3355;
+  --hud-accent-soft: rgba(255, 0, 51, 0.5);
+  --hud-glow-outer: rgba(255, 0, 51, 0.25);
+  --hud-glow-inner: rgba(255, 0, 51, 0.08);
+  --hud-grid-line: rgba(255, 0, 51, 0.08);
+  --hud-scanline: rgba(255, 0, 51, 0.045);
+  --hud-text-glow: rgba(255, 0, 51, 0.45);
+  --color-white: #ffe4ea;
+  --color-cyan-50: #fff1f2;
+  --color-cyan-100: #ffe4e6;
+  --color-cyan-200: #fecdd3;
+  --color-cyan-300: #fda4af;
+  --color-cyan-400: #ff4d6d;
+  --color-cyan-500: #ff0033;
+  --color-cyan-600: #e11d48;
+  --color-cyan-700: #be123c;
+  --color-cyan-800: #9f1239;
+  --color-cyan-900: #881337;
+  --color-cyan-950: #4c0519;
+  --color-sky-200: #fecdd3;
+  --color-sky-300: #fda4af;
+  --color-sky-400: #ff4d6d;
+  --color-sky-500: #ff0033;
+}
+
+[data-hud-theme='emerald'] {
+  --hud-accent: #10b981;
+  --hud-neon-blue: #34d399;
+  --hud-accent-soft: rgba(16, 185, 129, 0.48);
+  --hud-glow-outer: rgba(16, 185, 129, 0.22);
+  --hud-glow-inner: rgba(16, 185, 129, 0.07);
+  --hud-grid-line: rgba(16, 185, 129, 0.075);
+  --hud-scanline: rgba(16, 185, 129, 0.04);
+  --hud-text-glow: rgba(16, 185, 129, 0.42);
+  --color-white: #e6fff5;
+  --color-cyan-50: #ecfdf5;
+  --color-cyan-100: #d1fae5;
+  --color-cyan-200: #a7f3d0;
+  --color-cyan-300: #6ee7b7;
+  --color-cyan-400: #34d399;
+  --color-cyan-500: #10b981;
+  --color-cyan-600: #059669;
+  --color-cyan-700: #047857;
+  --color-cyan-800: #065f46;
+  --color-cyan-900: #064e3b;
+  --color-cyan-950: #022c22;
+  --color-sky-200: #a7f3d0;
+  --color-sky-300: #6ee7b7;
+  --color-sky-400: #34d399;
+  --color-sky-500: #10b981;
+}
+
+[data-hud-theme='amber'] {
+  --hud-accent: #f59e0b;
+  --hud-neon-blue: #fbbf24;
+  --hud-accent-soft: rgba(245, 158, 11, 0.48);
+  --hud-glow-outer: rgba(245, 158, 11, 0.22);
+  --hud-glow-inner: rgba(245, 158, 11, 0.07);
+  --hud-grid-line: rgba(245, 158, 11, 0.075);
+  --hud-scanline: rgba(245, 158, 11, 0.04);
+  --hud-text-glow: rgba(245, 158, 11, 0.42);
+  --color-white: #fff4d6;
+  --color-cyan-50: #fffbeb;
+  --color-cyan-100: #fef3c7;
+  --color-cyan-200: #fde68a;
+  --color-cyan-300: #fcd34d;
+  --color-cyan-400: #fbbf24;
+  --color-cyan-500: #f59e0b;
+  --color-cyan-600: #d97706;
+  --color-cyan-700: #b45309;
+  --color-cyan-800: #92400e;
+  --color-cyan-900: #78350f;
+  --color-cyan-950: #451a03;
+  --color-sky-200: #fde68a;
+  --color-sky-300: #fcd34d;
+  --color-sky-400: #fbbf24;
+  --color-sky-500: #f59e0b;
+}
+
+[data-hud-theme='lightning_gold'] {
+  --hud-accent: #ffea00;
+  --hud-neon-blue: #fff350;
+  --hud-accent-soft: rgba(255, 234, 0, 0.65);
+  --hud-glow-outer: rgba(255, 234, 0, 0.34);
+  --hud-glow-inner: rgba(255, 234, 0, 0.12);
+  --hud-grid-line: rgba(255, 234, 0, 0.1);
+  --hud-scanline: rgba(255, 234, 0, 0.055);
+  --hud-text-glow: rgba(255, 234, 0, 0.6);
+  --color-white: #fff9c4;
+  --color-cyan-50: #fffff0;
+  --color-cyan-100: #fffbd1;
+  --color-cyan-200: #fff59d;
+  --color-cyan-300: #ffef5c;
+  --color-cyan-400: #ffea00;
+  --color-cyan-500: #ffd600;
+  --color-cyan-600: #eab308;
+  --color-cyan-700: #ca8a04;
+  --color-cyan-800: #a16207;
+  --color-cyan-900: #713f12;
+  --color-cyan-950: #3d2400;
+  --color-sky-200: #fff59d;
+  --color-sky-300: #ffef5c;
+  --color-sky-400: #ffea00;
+  --color-sky-500: #ffd600;
+}
+
+[data-hud-theme] {
+  color: var(--color-cyan-100);
+}
+
+[data-hud-theme] ::selection {
+  background-color: var(--hud-accent);
+  color: #020914;
+}
+
+[data-hud-theme] .font-hud,
+.hud-neon-text {
+  text-shadow: 0 0 12px var(--hud-text-glow, rgba(0, 240, 255, 0.42));
+}
+
+/* Futuristic Dark Glassmorphic HUD Panel Surface */
+.hud-glass-panel {
+  background: linear-gradient(
+    145deg,
+    rgba(4, 15, 34, 0.88) 0%,
+    rgba(2, 8, 20, 0.92) 60%,
+    rgba(3, 14, 32, 0.86) 100%
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Glowing Neon Borders */
+.hud-border {
+  border: 1px solid var(--hud-accent-soft, rgba(0, 240, 255, 0.45));
+  box-shadow:
+    0 0 22px var(--hud-glow-outer, rgba(0, 240, 255, 0.22)),
+    0 0 6px rgba(0, 168, 255, 0.18),
+    inset 0 0 18px var(--hud-glow-inner, rgba(0, 240, 255, 0.08));
+}
+
+.hud-border-crimson {
+  border: 1px solid rgba(255, 0, 51, 0.55);
+  box-shadow: 0 0 22px rgba(255, 0, 51, 0.28), inset 0 0 16px rgba(255, 0, 51, 0.08);
+}
+
+.hud-border-emerald {
+  border: 1px solid rgba(16, 185, 129, 0.5);
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.25), inset 0 0 16px rgba(16, 185, 129, 0.07);
+}
+
+.hud-border-amber {
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  box-shadow: 0 0 20px rgba(245, 158, 11, 0.25), inset 0 0 16px rgba(245, 158, 11, 0.07);
+}
+
+.hud-border-lightning-gold {
+  border: 1px solid rgba(255, 234, 0, 0.82);
+  box-shadow: 0 0 28px rgba(255, 234, 0, 0.4), 0 0 10px rgba(255, 248, 176, 0.48), inset 0 0 20px rgba(255, 234, 0, 0.14);
+}
+
+/* HUD Corner Brackets with Neon L-Frame Glow */
+.hud-bracket {
+  position: relative;
+}
+.hud-bracket::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 13px;
+  height: 13px;
+  border-top: 2px solid var(--hud-accent, #00f0ff);
+  border-left: 2px solid var(--hud-accent, #00f0ff);
+  box-shadow: -2px -2px 8px var(--hud-glow-outer, rgba(0, 240, 255, 0.35));
+  pointer-events: none;
+  transition: transform 0.3s ease, border-color 0.35s ease;
+}
+.hud-bracket::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  width: 13px;
+  height: 13px;
+  border-bottom: 2px solid var(--hud-accent, #00f0ff);
+  border-right: 2px solid var(--hud-accent, #00f0ff);
+  box-shadow: 2px 2px 8px var(--hud-glow-outer, rgba(0, 240, 255, 0.35));
+  pointer-events: none;
+  transition: transform 0.3s ease, border-color 0.35s ease;
+}
+
+/* Animated Neon Laser Energy Sweep Bar */
+.hud-energy-line {
+  position: relative;
+  overflow: hidden;
+}
+.hud-energy-line::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 38%;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--hud-neon-blue, #00a8ff) 40%,
+    var(--hud-accent, #00f0ff) 50%,
+    #ffffff 55%,
+    transparent 100%
+  );
+  box-shadow: 0 0 12px var(--hud-accent, #00f0ff);
+  animation: hudEnergySweep 4.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  pointer-events: none;
+}
+
+/* Glowing Neon Progress Fill */
+.hud-neon-bar {
+  box-shadow: 0 0 10px var(--hud-accent, #00f0ff), 0 0 4px #ffffff;
+}
+
+/* Concentric Arc Reactor Reticle Ring */
+.hud-reticle-ring {
+  border: 1px dashed var(--hud-accent-soft, rgba(0, 240, 255, 0.45));
+  box-shadow:
+    0 0 20px var(--hud-glow-outer, rgba(0, 240, 255, 0.22)),
+    inset 0 0 20px var(--hud-glow-inner, rgba(0, 240, 255, 0.1));
+}
+
+/* Custom Scrollbar for HUD */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(2, 6, 14, 0.85);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--hud-accent-soft, rgba(0, 240, 255, 0.45));
+  border-radius: 2px;
+  box-shadow: 0 0 8px var(--hud-accent, #00f0ff);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--hud-accent, rgba(0, 240, 255, 0.9));
+}
+
+/* Compositor-Friendly Sci-Fi Keyframe Animations */
+@keyframes hudEnergySweep {
+  0% {
+    transform: translateX(-120%);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  85% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(280%);
+    opacity: 0;
+  }
+}
+
+@keyframes hudNeonPulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.025);
+  }
+}
+
+.animate-neon-pulse {
+  animation: hudNeonPulse 2.8s ease-in-out infinite;
+}
+
+@keyframes arcRotateClockwise {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes arcRotateCounter {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes radarSweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-arc-cw {
+  animation: arcRotateClockwise 20s linear infinite;
+}
+
+.animate-arc-cw-fast {
+  animation: arcRotateClockwise 8s linear infinite;
+}
+
+.animate-arc-ccw {
+  animation: arcRotateCounter 15s linear infinite;
+}
+
+.animate-radar {
+  animation: radarSweep 4s linear infinite;
+}
+
+@keyframes hudVisionScan {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0.25;
+  }
+  15% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(1000%);
+    opacity: 0.25;
+  }
+}
+
+.animate-vision-scan {
+  animation: hudVisionScan 3.2s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-vision-scan,
+  .animate-neon-pulse,
+  .hud-energy-line::after,
+  .animate-arc-cw,
+  .animate-arc-cw-fast,
+  .animate-arc-ccw,
+  .animate-radar {
+    animation: none !important;
+  }
+}
